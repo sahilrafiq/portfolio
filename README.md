@@ -1,70 +1,189 @@
-# Getting Started with Create React App
+# 🌟 Sahil Rafiq - Portfolio Website
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A modern, responsive portfolio website showcasing my projects, skills, and experience as a Frontend Developer and ML Enthusiast.
 
-## Available Scripts
+![Portfolio Preview](https://img.shields.io/badge/Status-Live-success?style=for-the-badge)
+![React](https://img.shields.io/badge/React-18.x-blue?style=for-the-badge&logo=react)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.x-06B6D4?style=for-the-badge&logo=tailwindcss)
 
-In the project directory, you can run:
+## 🚀 Live Demo
 
-### `npm start`
+**[View Live Portfolio →](https://sahilrafiq.vercel.app)**
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## ✨ Features
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+- 🎨 **Modern Design** - Beautiful black/blue gradient theme with smooth animations
+- 📱 **Fully Responsive** - Works perfectly on desktop, tablet, and mobile devices
+- ⚡ **Fast Performance** - Optimized for speed with React and Tailwind CSS
+- 🌐 **Interactive UI** - Smooth scrolling, hover effects, and engaging animations
+- 💼 **Complete Portfolio** - Showcases all projects, skills, experience, and certifications
 
-### `npm test`
+## 🛠️ Built With
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- **Frontend Framework:** React 18
+- **Styling:** Tailwind CSS 3
+- **Icons:** Lucide React
+- **Deployment:** Vercel
+- **Version Control:** Git & GitHub
 
-### `npm run build`
+## 📂 Project Structure
+```
+sahil-portfolio/
+├── public/              # Static files
+├── src/
+│   ├── App.js          # Main portfolio component
+│   ├── index.css       # Tailwind CSS imports
+│   └── index.js        # React entry point
+├── tailwind.config.js  # Tailwind configuration
+├── postcss.config.js   # PostCSS configuration
+└── package.json        # Dependencies
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## 🎯 Sections
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **Home** - Hero section with introduction
+2. **About** - Background and education
+3. **Skills** - Technical skills organized by category
+4. **Experience** - Professional work experience
+5. **Projects** - Featured projects with tech stacks
+6. **Certifications** - Professional certifications
+7. **Contact** - Ways to get in touch
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## 💻 Local Development
 
-### `npm run eject`
+### Prerequisites
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- Node.js (v16 or higher)
+- npm or yarn
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Installation
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. Clone the repository
+```bash
+git clone https://github.com/sahilrafiq/portfolio.git
+cd portfolio
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+2. Install dependencies
+```bash
+npm install
+```
 
-## Learn More
+3. Start development server
+```bash
+npm start
+```
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Build for Production
+```bash
+npm run build
+```
 
-### Code Splitting
+## 🚀 Deployment
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+This project is automatically deployed to Vercel. Any push to the `main` branch triggers a new deployment.
 
-### Analyzing the Bundle Size
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/sahilrafiq/portfolio)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## 📊 Technologies & Skills Showcased
 
-### Making a Progressive Web App
+### Languages
+- Python
+- JavaScript
+- SQL
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+### Frontend
+- React
+- HTML5
+- CSS3
+- Bootstrap
+- Tailwind CSS
 
-### Advanced Configuration
+### Backend
+- Django
+- FastAPI
+- REST APIs
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### Database
+- MySQL
+- SQLite
+- Elasticsearch
 
-### Deployment
+### ML & AI
+- TensorFlow
+- scikit-learn
+- Pandas
+- NumPy
+- MediaPipe
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+### Tools & Platforms
+- Git & GitHub
+- Docker
+- AWS
+- UiPath
+- Webflow
+- Google Colab
 
-### `npm run build` fails to minify
+## 📈 Projects Featured
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### 1. Smart Fatigue Analysis Using Gait Sequences
+Computer vision project analyzing worker gait for fatigue detection with 84% accuracy using TensorFlow, MediaPipe, and RNN.
+
+### 2. Mess Management System
+Web-based system reducing manual processing time by 40% and delays by 35% using Django and Bootstrap.
+
+## 📜 Certifications
+
+- Python with Data Science & Machine Learning - NIELIT
+- Generative AI Mastermind - Outskill
+- Full Stack Development - Red Stag Labs
+- Automation Developer Associate - UiPath Academy
+- Automation Business Analyst Associate - UiPath Academy
+
+## 📫 Contact
+
+- **Email:** [sahilrafiq479@gmail.com](mailto:sahilrafiq479@gmail.com)
+- **LinkedIn:** [linkedin.com/in/sahil-rafiq](https://linkedin.com/in/sahil-rafiq)
+- **GitHub:** [github.com/sahilrafiq](https://github.com/sahilrafiq)
+- **Portfolio:** [sahilrafiq.vercel.app](https://sahilrafiq.vercel.app)
+
+## 🎨 Color Scheme
+
+- **Primary:** Blue (#3B82F6)
+- **Accent:** Cyan (#06B6D4)
+- **Background:** Black to Blue gradient
+- **Text:** White & Gray variants
+
+## 📱 Responsive Breakpoints
+
+- Mobile: < 768px
+- Tablet: 768px - 1024px
+- Desktop: > 1024px
+
+## 🔄 Updates & Maintenance
+
+This portfolio is regularly updated with:
+- New projects and achievements
+- Latest certifications
+- Recent work experience
+- Technology stack updates
+
+## 📄 License
+
+This project is open source and available under the [MIT License](LICENSE).
+
+## 🙏 Acknowledgments
+
+- Icons by [Lucide Icons](https://lucide.dev)
+- Hosted on [Vercel](https://vercel.com)
+- Built with [Create React App](https://create-react-app.dev)
+
+## 🌟 Show Your Support
+
+Give a ⭐️ if you like this project!
+
+---
+
+**Made with ❤️ by Sahil Rafiq | © 2025**

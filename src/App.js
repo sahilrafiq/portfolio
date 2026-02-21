@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Github, Linkedin, Mail, Phone, MapPin, ExternalLink, Code, Briefcase, GraduationCap, Award, ChevronDown, Menu, X } from 'lucide-react';
+import { Github, Linkedin, Mail, Phone } from 'lucide-react';
 
 /* ─── DATA ───────────────────────────────────────────────── */
 const skills = {
@@ -326,7 +326,6 @@ function CertCarousel(){
 /* ─── MAIN ───────────────────────────────────────────────── */
 const Portfolio = () => {
   const [activeSection, setActiveSection] = useState('home');
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openExp, setOpenExp] = useState(null);
 

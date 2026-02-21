@@ -431,11 +431,11 @@ const Portfolio = () => {
           </h1>
 
           <h2 style={{fontSize:'1.35rem',fontWeight:600,color:'#9999b0',marginBottom:16,animation:'fadeUp .8s .14s ease both'}}>
-            Frontend Developer & ML Enthusiast
+            Machine Learning Engineer & Web Developer
           </h2>
 
           <p style={{fontSize:'1rem',lineHeight:1.75,color:S.muted,maxWidth:500,marginBottom:44,animation:'fadeUp .8s .2s ease both',fontWeight:400}}>
-            Passionate about crafting beautiful, functional web applications and leveraging AI/ML to solve real-world problems. Experienced in React, Django, and automation technologies.
+            Passionate about leveraging AI/ML to solve real-world problems and crafting beautiful, functional web applications. Experienced in ML, Data Analysis, React, Django, and automation technologies.
           </p>
 
           <div style={{display:'flex',gap:14,flexWrap:'wrap',animation:'fadeUp .8s .26s ease both'}}>
@@ -504,7 +504,7 @@ const Portfolio = () => {
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:56,alignItems:'start'}}>
           <Reveal delay={80}>
             <p style={{color:S.muted,lineHeight:1.85,marginBottom:18,fontSize:'.95rem'}}>
-              Computer Science graduate from BGSBU with hands-on experience in full-stack web development, ML, and RPA automation. I build production-ready systems — from polished frontends to intelligent ML pipelines.
+              Computer Science graduate from BGSBU with hands-on experience in ML, full-stack web development, and RPA automation. I build production-ready systems — from polished frontends to intelligent ML pipelines.
             </p>
             <p style={{color:S.muted,lineHeight:1.85,marginBottom:18,fontSize:'.95rem'}}>
               I've worked with teams at Propelld and Briskbold AI, and I'm always looking for opportunities to ship great products and learn constantly.

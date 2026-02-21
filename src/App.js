@@ -337,7 +337,6 @@ const Portfolio = () => {
 
   const scrollToSection=(section)=>{
     setActiveSection(section);
-    setIsMenuOpen(false);
     document.getElementById(section)?.scrollIntoView({behavior:'smooth'});
   };
 

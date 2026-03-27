@@ -260,7 +260,43 @@ const Portfolio = () => {
   const [scrolled, setScrolled] = useState(false);
   const [openExp, setOpenExp] = useState(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [form, setForm] = useState({name:'',email:'',message:''});
+  const [formStatus, setFormStatus] = useState('idle'); // idle | sending | success | error
   const isMobile = useIsMobile();
+
+  const handleSend = async () => {
+    if(!form.name.trim()||!form.email.trim()||!form.message.trim()){
+      setFormStatus('error');
+      setTimeout(()=>setFormStatus('idle'),3000);
+      return;
+    }
+    setFormStatus('sending');
+    try {
+      // Load EmailJS if not already loaded
+      if(!window.emailjs){
+        await new Promise((res,rej)=>{
+          const s=document.createElement('script');
+          s.src='https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+          s.onload=res; s.onerror=rej;
+          document.head.appendChild(s);
+        });
+      }
+      window.emailjs.init('ECsKjLRRQhM8kQbgT'); // <-- replace with your EmailJS public key
+      await window.emailjs.send('service_wmo96sm','template_k0fv2p8',{
+        from_name: form.name,
+        from_email: form.email,
+        message: form.message,
+        to_name: 'Sahil',
+      });
+      setFormStatus('success');
+      setForm({name:'',email:'',message:''});
+      setTimeout(()=>setFormStatus('idle'),5000);
+    } catch(err){
+      console.error(err);
+      setFormStatus('error');
+      setTimeout(()=>setFormStatus('idle'),4000);
+    }
+  };
 
   const A='#7c6df0', A3='#a78bfa';
   const S={
@@ -629,18 +665,61 @@ const Portfolio = () => {
 
           <Reveal delay={100}>
             <div style={{display:'flex',flexDirection:'column',gap:10}}>
-              {['Your Name','Your Email'].map(ph=>(
-                <input key={ph} placeholder={ph} style={{background:S.bg,border:`1px solid ${S.border}`,borderRadius:10,padding:'13px 15px',color:S.text,fontSize:'.9rem',outline:'none',transition:'border-color .2s',width:'100%'}}
+              <input
+                placeholder="Your Name"
+                value={form.name}
+                onChange={e=>setForm(f=>({...f,name:e.target.value}))}
+                style={{background:S.bg,border:`1px solid ${S.border}`,borderRadius:10,padding:'13px 15px',color:S.text,fontSize:'.9rem',outline:'none',transition:'border-color .2s',width:'100%'}}
                 onFocus={e=>e.target.style.borderColor=S.accent}
-                onBlur={e=>e.target.style.borderColor=S.border}/>
-              ))}
-              <textarea placeholder="Tell me about your project or opportunity..." style={{background:S.bg,border:`1px solid ${S.border}`,borderRadius:10,padding:'13px 15px',color:S.text,fontSize:'.9rem',outline:'none',minHeight:110,resize:'vertical',transition:'border-color .2s',width:'100%'}}
-              onFocus={e=>e.target.style.borderColor=S.accent}
-              onBlur={e=>e.target.style.borderColor=S.border}/>
-              <button style={{padding:13,background:S.accent,color:'#fff',border:'none',borderRadius:10,fontFamily:S.head,fontSize:'.9rem',fontWeight:700,cursor:'pointer',transition:'all .2s'}}
-              onMouseEnter={e=>{e.target.style.background=S.accent3;e.target.style.transform='translateY(-2px)';}}
-              onMouseLeave={e=>{e.target.style.background=S.accent;e.target.style.transform='translateY(0)';}}>
-                Send Message →
+                onBlur={e=>e.target.style.borderColor=S.border}
+              />
+              <input
+                placeholder="Your Email"
+                type="email"
+                value={form.email}
+                onChange={e=>setForm(f=>({...f,email:e.target.value}))}
+                style={{background:S.bg,border:`1px solid ${S.border}`,borderRadius:10,padding:'13px 15px',color:S.text,fontSize:'.9rem',outline:'none',transition:'border-color .2s',width:'100%'}}
+                onFocus={e=>e.target.style.borderColor=S.accent}
+                onBlur={e=>e.target.style.borderColor=S.border}
+              />
+              <textarea
+                placeholder="Tell me about your project or opportunity..."
+                value={form.message}
+                onChange={e=>setForm(f=>({...f,message:e.target.value}))}
+                style={{background:S.bg,border:`1px solid ${S.border}`,borderRadius:10,padding:'13px 15px',color:S.text,fontSize:'.9rem',outline:'none',minHeight:110,resize:'vertical',transition:'border-color .2s',width:'100%'}}
+                onFocus={e=>e.target.style.borderColor=S.accent}
+                onBlur={e=>e.target.style.borderColor=S.border}
+              />
+
+              {/* Status messages */}
+              {formStatus==='success' && (
+                <div style={{padding:'11px 15px',background:'rgba(34,197,94,.1)',border:'1px solid rgba(34,197,94,.25)',borderRadius:10,color:'#4ade80',fontSize:'.84rem',fontFamily:S.mono}}>
+                  ✓ Message sent! I'll get back to you soon.
+                </div>
+              )}
+              {formStatus==='error' && (
+                <div style={{padding:'11px 15px',background:'rgba(239,68,68,.1)',border:'1px solid rgba(239,68,68,.25)',borderRadius:10,color:'#f87171',fontSize:'.84rem',fontFamily:S.mono}}>
+                  {(!form.name.trim()||!form.email.trim()||!form.message.trim())
+                    ? '✗ Please fill in all fields.'
+                    : '✗ Something went wrong. Try emailing directly.'}
+                </div>
+              )}
+
+              <button
+                onClick={handleSend}
+                disabled={formStatus==='sending'}
+                style={{
+                  padding:13,
+                  background:formStatus==='sending'?'rgba(124,109,240,.5)':S.accent,
+                  color:'#fff',border:'none',borderRadius:10,
+                  fontFamily:S.head,fontSize:'.9rem',fontWeight:700,
+                  cursor:formStatus==='sending'?'not-allowed':'pointer',
+                  transition:'all .2s',opacity:formStatus==='sending'?.7:1,
+                }}
+                onMouseEnter={e=>{ if(formStatus!=='sending'){e.target.style.background=S.accent3;e.target.style.transform='translateY(-2px)';} }}
+                onMouseLeave={e=>{ e.target.style.background=formStatus==='sending'?'rgba(124,109,240,.5)':S.accent;e.target.style.transform='translateY(0)'; }}
+              >
+                {formStatus==='sending' ? 'Sending…' : 'Send Message →'}
               </button>
             </div>
           </Reveal>

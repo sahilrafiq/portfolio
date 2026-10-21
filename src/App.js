@@ -28,11 +28,9 @@ const experience = [
 
 const featured = [
   { title:"Smart Fatigue Analysis using Gait Sequences", period:"Dec 2023 – Apr 2024", kj:"疲",
+    url:"https://github.com/mohammad-murasif/Smart-Fatigue-Analysis-Of-Workers--Using-Gait-Sequence",
     desc:"Detects worker fatigue from gait sequences at 84% classification accuracy. An end-to-end pipeline: MediaPipe skeletal pose landmarks, an RNN model and a Django app.",
     tech:["Python","Django","MediaPipe","Machine Learning","RNN"] },
-  { title:"Mess Management System", period:"Mar 2022 – Apr 2022", kj:"食",
-    desc:"Web platform with authentication, meal tracking, expense tracking and automated monthly billing. Cut manual calculations by about 35%.",
-    tech:["Python","Django","Bootstrap","HTML","CSS"] },
 ];
 
 const repos = [
@@ -43,6 +41,12 @@ const repos = [
   { t:"prompt-engineering-assignment", d:"Prompt engineering techniques and exercises for working with large language models.", tech:["HTML","LLM","JavaScript"], g:"prompt-engineering-assignment" },
   { t:"portfolio", d:"This site: React, deployed on Vercel.", tech:["React","CSS","Vercel"], g:"portfolio" },
 ];
+
+const pinned = [
+  { t:"Mess Management System", d:"Web platform with authentication, meal tracking, expense tracking and automated monthly billing. Cut manual calculations by about 35%.", tech:["Python","Django","Bootstrap"], url:"https://github.com/mohammad-murasif/Mess-Mangement-System" },
+];
+
+const fallbackRepos = () => repos.map(r => ({ t: r.t, d: r.d, tech: r.tech, url: `${GH}/${r.g}` }));
 
 const certs = [
   ["Qualcomm Academy","AI Upskilling Certificate: Technical Foundations","2025"],
@@ -97,6 +101,50 @@ export default function Portfolio() {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState('idle');
   const aura = useRef(null);
+  const [liveRepos, setLiveRepos] = useState(null);
+  const [profile, setProfile] = useState({ skills, certs });
+
+  // live GitHub repos (public API, cached 10 min to stay under rate limits)
+  useEffect(() => {
+    let dead = false;
+    const KEY = 'gh-repos-v2';
+    const load = async () => {
+      try {
+        const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+        if (c && Date.now() - c.t < 600000) { if (!dead) setLiveRepos(c.d); return; }
+      } catch (e) { /* ignore bad cache */ }
+      try {
+        const res = await fetch('https://api.github.com/users/sahilrafiq/repos?per_page=100&sort=pushed');
+        if (!res.ok) throw new Error(`GitHub ${res.status}`);
+        const data = (await res.json())
+          .filter(r => !r.fork && !r.archived && r.name.toLowerCase() !== 'sahilrafiq' && !(r.topics || []).includes('hidden'))
+          .slice(0, 15)
+          .map(r => ({ t: r.name, d: r.description || 'No description yet.', pushed: r.pushed_at, tech: [r.language, ...(r.topics || [])].filter(Boolean).slice(0, 5), url: r.homepage && r.homepage.startsWith('http') ? r.homepage : r.html_url }));
+        if (data.length && !dead) {
+          setLiveRepos(data);
+          try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: data })); } catch (e) { /* storage unavailable */ }
+        }
+      } catch (e) { console.error(e); }
+    };
+    load();
+    return () => { dead = true; };
+  }, []);
+
+  // skills + certifications from public/profile.json, read live from GitHub (falls back to the deployed copy)
+  useEffect(() => {
+    const raw = 'https://raw.githubusercontent.com/sahilrafiq/portfolio';
+    const get = u => fetch(u).then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+    get(`${raw}/main/public/profile.json`)
+      .catch(() => get(`${raw}/master/public/profile.json`))
+      .catch(() => get(`${process.env.PUBLIC_URL}/profile.json`))
+      .then(j => { if (j && j.skills && Array.isArray(j.certifications)) setProfile({ skills: j.skills, certs: j.certifications }); })
+      .catch(() => {});
+  }, []);
+
+  const projectList = [...pinned, ...(liveRepos || fallbackRepos())];
+  const known = new Set(Object.values(profile.skills).flat().map(s => s.toLowerCase()));
+  const ghExtra = [...new Set((liveRepos || []).flatMap(r => r.tech))].filter(t => !known.has(t.toLowerCase())).slice(0, 10);
+  const allSkills = ghExtra.length ? { ...profile.skills, "Seen on GitHub": ghExtra } : profile.skills;
 
   // pointer glow: one transform write per move, no layout work
   useEffect(() => {
@@ -188,7 +236,7 @@ export default function Portfolio() {
             ))}
           </div>
           <div className="stats in-d" style={{ animationDelay: '1.7s' }}>
-            {stats.map(([n, l]) => <div key={l}><b>{n}<i>{n === '84%' ? '' : '+'}</i></b><small>{l}</small></div>)}
+            {stats.map(([n0, l]) => { const n = l === 'Certifications' ? String(profile.certs.length) : n0; return <div key={l}><b>{n}<i>{n === '84%' ? '' : '+'}</i></b><small>{l}</small></div>; })}
           </div>
         </div>
       </header>
@@ -218,7 +266,7 @@ export default function Portfolio() {
       <section id="skills" className="sec alt">
         <Heading kj="技" title="Skills" text="The tools I use most, with data work first." />
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>
-          {Object.entries(skills).map(([c, items], i) => (
+          {Object.entries(allSkills).map(([c, items], i) => (
             <Reveal key={c} delay={i * 50}><div className="panel" style={{ height: '100%' }}>
               <div className="cat">{c}</div>
               {items.map(s => <span className="tag" key={s}>{s}</span>)}
@@ -247,22 +295,22 @@ export default function Portfolio() {
 
       {/* PROJECTS */}
       <section id="projects" className="sec alt">
-        <Heading kj="作" title="Projects" text="Two flagship builds, plus open-source work on GitHub." />
+        <Heading kj="作" title="Projects" text="My flagship ML build, plus more work from GitHub." />
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', marginBottom: 14 }}>
           {featured.map((p, i) => (
             <Reveal key={p.title} delay={i * 80}><div className="panel" style={{ height: '100%', padding: 28, overflow: 'hidden' }}>
               <span aria-hidden="true" style={{ position: 'absolute', right: 10, top: -14, font: '800 7rem var(--kanji)', color: 'rgba(62,168,255,.09)' }}>{p.kj}</span>
               <code style={{ font: '.68rem var(--mono)', color: 'var(--blue)' }}>{p.period}</code>
-              <h3 style={{ fontSize: '1.2rem', margin: '10px 0' }}>{p.title}</h3>
+              <h3 style={{ fontSize: '1.2rem', margin: '10px 0' }}>{p.url ? <a href={p.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>{p.title} <span style={{ color: 'var(--blue)' }}>↗</span></a> : p.title}</h3>
               <p style={{ marginBottom: 16 }}>{p.desc}</p>
               {p.tech.map(t => <span className="tag" key={t}>{t}</span>)}
             </div></Reveal>
           ))}
         </div>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(270px,1fr))' }}>
-          {repos.map((r, i) => (
+          {projectList.map((r, i) => (
             <Reveal key={r.t} delay={i * 50}>
-              <a href={`${GH}/${r.g}`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
+              <a href={r.url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block', height: '100%' }}>
                 <div className="panel" style={{ height: '100%' }}>
                   <h3>{r.t} <span style={{ color: 'var(--blue)' }}>↗</span></h3>
                   <p style={{ marginBottom: 12 }}>{r.d}</p>
@@ -279,7 +327,7 @@ export default function Portfolio() {
       <section id="certifications" className="sec" style={{ paddingInline: 0 }}>
         <div style={{ paddingInline: '5vw' }}><Heading kj="証" title="Certifications" text="Verified training across data science, AI, automation and full stack development." /></div>
         <div className="cm"><div>
-          {[...certs, ...certs].map(([o, n, d], i) => <div className="cc" key={i}><small>{o}</small><b>{n}</b><i>{d}</i></div>)}
+          {[...profile.certs, ...profile.certs].map(([o, n, d], i) => <div className="cc" key={i}><small>{o}</small><b>{n}</b><i>{d}</i></div>)}
         </div></div>
       </section>
 

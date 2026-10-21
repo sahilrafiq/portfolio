@@ -1,0 +1,106 @@
+{
+  "skills": {
+    "Data & Analytics": [
+      "SQL",
+      "Python",
+      "Pandas",
+      "NumPy",
+      "Data Cleaning",
+      "Data Validation",
+      "Reporting"
+    ],
+    "Machine Learning": [
+      "TensorFlow",
+      "scikit-learn",
+      "MediaPipe",
+      "RNN"
+    ],
+    "Frontend": [
+      "React",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Bootstrap",
+      "Webflow"
+    ],
+    "Backend": [
+      "Django",
+      "FastAPI",
+      "REST APIs"
+    ],
+    "Databases": [
+      "MySQL",
+      "SQLite",
+      "Elasticsearch"
+    ],
+    "Tools": [
+      "Git",
+      "GitHub",
+      "Docker",
+      "AWS",
+      "UiPath"
+    ]
+  },
+  "certifications": [
+    [
+      "Qualcomm Academy",
+      "AI Upskilling Certificate: Technical Foundations",
+      "2025"
+    ],
+    [
+      "HP LIFE",
+      "Data Science & Analytics",
+      "Feb 2026"
+    ],
+    [
+      "HP LIFE",
+      "Agile Project Management",
+      "Feb 2026"
+    ],
+    [
+      "HP LIFE",
+      "AI for Beginners",
+      "Feb 2026"
+    ],
+    [
+      "UiPath Academy",
+      "Automation Developer Associate",
+      "Dec 2024"
+    ],
+    [
+      "UiPath Academy",
+      "Automation Business Analyst Associate",
+      "Dec 2024"
+    ],
+    [
+      "Outskill",
+      "Generative AI Mastermind",
+      "Aug 2024"
+    ],
+    [
+      "Red Stag Labs",
+      "Full Stack Development",
+      "Jun 2023"
+    ],
+    [
+      "Pantech ProEd",
+      "Artificial Intelligence",
+      "Oct 2022"
+    ],
+    [
+      "Pantech ProEd",
+      "Data Science",
+      "Jul 2022"
+    ],
+    [
+      "Pantech ProEd",
+      "Machine Learning",
+      "Jun 2022"
+    ],
+    [
+      "NIELIT",
+      "Python with Data Science & Machine Learning",
+      "Jun 2022"
+    ]
+  ]
+}

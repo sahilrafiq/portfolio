@@ -15,7 +15,7 @@ export default function SceneHeader({ scene, title, text, kj }) {
           <span className="tc-num">{scene.num}</span>
           <span className="eyebrow">{scene.chrome}</span>
         </div>
-        <h2 className="tc-title" tabIndex={-1} data-heading style={{ '--len': title.length }}>{title}</h2>
+        <h2 id={`${scene.id}-title`} className="tc-title" tabIndex={-1} data-heading style={{ '--len': title.length }}>{title}</h2>
         {text && <p className="tc-intro">{text}</p>}
         <div className="tc-slash" aria-hidden="true" />
       </div>

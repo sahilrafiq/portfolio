@@ -4,12 +4,15 @@ import { fxTier, fxForced, isFinePointer, isReduced } from '../lib/env';
 
 /*
  * Title-screen sky: one full-screen fragment shader (graded sky, drifting mist, god rays, ember glow, grain).
- * Soft content, so it renders at a fraction of the CSS resolution (DPR capped at 2) and is upscaled by CSS.
- * Pauses offscreen and in hidden tabs, drops resolution when frames run long, and stays off on
- * software renderers, where the static CSS sky underneath is used instead.
+ * The WebGL context lives in a worker through OffscreenCanvas, so context creation, shader compilation and
+ * drawing never block the main thread. The shared loop still decides when a frame is drawn (and stops when
+ * the sky is offscreen or the tab is hidden); the worker only renders.
+ * Soft content, so it renders at a fraction of CSS resolution (DPR capped at 2). Software renderers are
+ * rejected, leaving the static CSS sky underneath.
  */
+const WORKER = `
 const VERT = 'attribute vec2 p;varying vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-const FRAG = `precision mediump float;
+const FRAG = \`precision mediump float;
 varying vec2 v;
 uniform vec2 uRes;uniform float uTime;uniform vec2 uPtr;uniform vec3 uShu;uniform vec3 uSig;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -32,7 +35,69 @@ void main(){
   col+=uShu*.2*smoothstep(.32,0.,v.y)*(.55+.45*fbm(vec2(p.x*2.6+t*.025,t*.02)));
   col+=(h(gl_FragCoord.xy+fract(t*.71)*97.)-.5)*.03;
   gl_FragColor=vec4(col,1.);
-}`;
+}\`;
+let gl, cv, uRes, uTime, uPtr, ready = false, drawn = false, cssW = 2, cssH = 2, dpr = 1, scale = .5;
+let samples = 0, slow = 0;
+function size() {
+  if (!cv) return;
+  const w = Math.max(2, Math.round(cssW * dpr * scale)), hh = Math.max(2, Math.round(cssH * dpr * scale));
+  if (cv.width !== w || cv.height !== hh) { cv.width = w; cv.height = hh; }
+  if (gl) gl.viewport(0, 0, cv.width, cv.height);
+}
+function draw(t, px, py) {
+  gl.uniform2f(uRes, cv.width, cv.height);
+  gl.uniform1f(uTime, t);
+  gl.uniform2f(uPtr, px, py);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (!drawn) { drawn = true; postMessage({ type: 'drawn' }); }
+}
+function init(m) {
+  cv = m.canvas; dpr = m.dpr; scale = m.scale; cssW = m.w; cssH = m.h;
+  gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' });
+  if (!gl) return postMessage({ type: 'abort', why: 'no-webgl' });
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer) && !m.force) return postMessage({ type: 'abort', why: 'software', renderer });
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.bindAttribLocation(prog, 0, 'p');
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return postMessage({ type: 'abort', why: 'link' });
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  uRes = gl.getUniformLocation(prog, 'uRes');
+  uTime = gl.getUniformLocation(prog, 'uTime');
+  uPtr = gl.getUniformLocation(prog, 'uPtr');
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uShu'), m.shu);
+  gl.uniform3fv(gl.getUniformLocation(prog, 'uSig'), m.sig);
+  size();
+  ready = true;
+  postMessage({ type: 'ready', renderer });
+}
+onmessage = e => {
+  const m = e.data;
+  if (m.type === 'init') init(m);
+  else if (m.type === 'resize') { cssW = m.w; cssH = m.h; size(); }
+  else if (m.type === 'frame' && ready) {
+    // adaptive quality: when frames keep running long, render smaller, then settle on a still frame
+    samples++;
+    if (m.dt > 24) slow++;
+    if (samples >= 90) {
+      if (slow > 45) {
+        if (scale > .26) { scale *= .75; size(); } else { draw(m.t, m.px, m.py); postMessage({ type: 'freeze' }); ready = false; return; }
+      }
+      samples = 0; slow = 0;
+    }
+    draw(m.t, m.px, m.py);
+  }
+};
+`;
 
 function hexToRgb(hex, fallback) {
   const m = /^#?([0-9a-f]{6})$/i.exec((hex || '').trim());
@@ -41,128 +106,103 @@ function hexToRgb(hex, fallback) {
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+export const canRenderSky = () =>
+  typeof window !== 'undefined' &&
+  typeof Worker !== 'undefined' &&
+  typeof window.OffscreenCanvas !== 'undefined' &&
+  typeof HTMLCanvasElement !== 'undefined' &&
+  typeof HTMLCanvasElement.prototype.transferControlToOffscreen === 'function';
+
 export default function InkSky() {
-  const ref = useRef(null);
+  const host = useRef(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return undefined;
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power' });
-    if (!gl) return undefined;
-    const lose = () => { const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); };
+    const wrap = host.current;
+    if (!wrap || !canRenderSky()) return undefined;
+    // a fresh canvas per mount: control of a canvas can only be transferred once
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(canvas);
 
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer) && !fxForced()) { lose(); return undefined; }
-
-    const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
-    const vs = shader(gl.VERTEX_SHADER, VERT);
-    const fs = shader(gl.FRAGMENT_SHADER, FRAG);
-    const prog = gl.createProgram();
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, 'p');
-    gl.linkProgram(prog);
-    const parallel = gl.getExtension('KHR_parallel_shader_compile');
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-
-    const css = getComputedStyle(document.documentElement);
-    const shu = hexToRgb(css.getPropertyValue('--shu'), [1, 0.294, 0.169]);
-    const sig = hexToRgb(css.getPropertyValue('--signal'), [0.231, 0.91, 0.851]);
+    let worker = null;
+    let url = '';
+    try {
+      url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
+      worker = new Worker(url);
+    } catch (e) {
+      canvas.remove();
+      return undefined;
+    }
 
     const reduce = isReduced();
     const tier = fxForced() ? 2 : fxTier();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let scale = tier >= 2 ? 0.5 : 0.38;
     const every = tier >= 2 && isFinePointer() ? 1 : 2; // 30fps on lighter tiers and touch devices
+    const css = getComputedStyle(document.documentElement);
+    const rect = canvas.getBoundingClientRect();
+    const off = canvas.transferControlToOffscreen();
+    worker.postMessage({
+      type: 'init',
+      canvas: off,
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      scale: tier >= 2 ? 0.5 : 0.38,
+      w: rect.width,
+      h: rect.height,
+      shu: hexToRgb(css.getPropertyValue('--shu'), [1, 0.294, 0.169]),
+      sig: hexToRgb(css.getPropertyValue('--signal'), [0.231, 0.91, 0.851]),
+      force: fxForced(),
+    }, [off]);
 
-    let ready = false, uRes, uTime, uPtr, visible = true, stop = null, drawn = false;
-    let t = 0, frame = 0, slow = 0, samples = 0;
+    let ready = false, visible = true, stop = null, t = 0, frame = 0;
     let px = 0, py = 0, tx = 0, ty = 0;
-
-    const resize = () => {
-      const r = canvas.getBoundingClientRect();
-      const w = Math.max(2, Math.round(r.width * dpr * scale));
-      const hgt = Math.max(2, Math.round(r.height * dpr * scale));
-      if (canvas.width !== w || canvas.height !== hgt) { canvas.width = w; canvas.height = hgt; }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    };
-
-    const init = () => {
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-      gl.useProgram(prog);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      uRes = gl.getUniformLocation(prog, 'uRes');
-      uTime = gl.getUniformLocation(prog, 'uTime');
-      uPtr = gl.getUniformLocation(prog, 'uPtr');
-      gl.uniform3fv(gl.getUniformLocation(prog, 'uShu'), shu);
-      gl.uniform3fv(gl.getUniformLocation(prog, 'uSig'), sig);
-      resize();
-      return true;
-    };
-
-    const draw = () => {
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      gl.uniform1f(uTime, t);
-      gl.uniform2f(uPtr, px, py);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!drawn) { drawn = true; canvas.classList.add('is-on'); }
-    };
-
     const tick = (now, dt) => {
-      if (!ready) {
-        if (parallel && !gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) return true;
-        if (!init()) { stop = null; return false; }
-        ready = true;
-        if (reduce) { draw(); stop = null; return false; }
-      }
-      if (!visible) { stop = null; return false; }
+      if (!visible || !ready) { stop = null; return false; }
       t += dt / 1000;
       px += (tx - px) * 0.05;
       py += (ty - py) * 0.05;
       if (++frame % every) return true;
-      // adaptive quality: if frames keep running long, render smaller, then freeze on a still frame
-      samples += 1;
-      if (dt > 24) slow += 1;
-      if (samples >= 90) {
-        if (slow > 45) {
-          if (scale > 0.26) { scale *= 0.75; resize(); } else { draw(); stop = null; return false; }
-        }
-        samples = 0;
-        slow = 0;
-      }
-      draw();
+      worker.postMessage({ type: 'frame', t, px, py, dt });
       return true;
     };
+    const start = () => {
+      if (!ready) return;
+      if (reduce) { worker.postMessage({ type: 'frame', t: 0, px: 0, py: 0, dt: 16 }); return; }
+      if (!stop) stop = onFrame(tick);
+    };
+    const shutdown = () => {
+      if (stop) stop();
+      stop = null;
+      ready = false;
+    };
+    worker.onmessage = e => {
+      const m = e.data;
+      if (m.type === 'ready') { ready = true; start(); }
+      else if (m.type === 'drawn') canvas.classList.add('is-on');
+      else if (m.type === 'freeze') shutdown();
+      else if (m.type === 'abort') { shutdown(); canvas.remove(); }
+    };
 
-    const start = () => { if (!stop) stop = onFrame(tick); };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !reduce) start(); }, { rootMargin: '80px' });
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }, { rootMargin: '80px' });
     io.observe(canvas);
-    const ro = new ResizeObserver(() => { if (ready) { resize(); if (!stop) draw(); } });
+    const ro = new ResizeObserver(([e]) => {
+      const r = e.contentRect;
+      worker.postMessage({ type: 'resize', w: r.width, h: r.height });
+      if (reduce) start();
+    });
     ro.observe(canvas);
     const move = e => { tx = (e.clientX / window.innerWidth) * 2 - 1; ty = -((e.clientY / window.innerHeight) * 2 - 1); };
     if (isFinePointer() && !reduce) window.addEventListener('pointermove', move, { passive: true });
-    const onLost = e => { e.preventDefault(); if (stop) stop(); stop = null; ready = false; };
-    canvas.addEventListener('webglcontextlost', onLost);
-    start();
 
     return () => {
-      if (stop) stop();
+      shutdown();
       io.disconnect();
       ro.disconnect();
       window.removeEventListener('pointermove', move);
-      canvas.removeEventListener('webglcontextlost', onLost);
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      lose();
+      worker.terminate();
+      URL.revokeObjectURL(url);
+      canvas.remove();
     };
   }, []);
 
-  return <canvas ref={ref} className="hero-canvas" aria-hidden="true" />;
+  return <div ref={host} className="contents" aria-hidden="true" />;
 }

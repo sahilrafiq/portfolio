@@ -38,8 +38,16 @@ export default function Home({ scene, profile }) {
   const primary = useMagnetic();
   const secondary = useMagnetic();
   const [sky, setSky] = useState(false);
+  const [rest, setRest] = useState(false);
   usePointerParallax(hero);
-  usePauseOffscreen(tick);
+  usePauseOffscreen(tick, rest);
+
+  // below-the-fold parts mount right after the first paint, so the title card paints with less work
+  useEffect(() => {
+    let t = 0;
+    const id = requestAnimationFrame(() => { t = setTimeout(() => setRest(true), 0); });
+    return () => { cancelAnimationFrame(id); clearTimeout(t); };
+  }, []);
 
   // the WebGL sky is optional polish: it loads after first paint, on capable devices only
   useEffect(() => {
@@ -61,7 +69,7 @@ export default function Home({ scene, profile }) {
         {sky && <Suspense fallback={null}><InkSky /></Suspense>}
         <div className="hero-lines focus-lines is-set" aria-hidden="true" />
         <div className="hero-ht halftone" aria-hidden="true" />
-        <span className="hero-kj kj" aria-hidden="true">開幕</span>
+        {rest && <span className="hero-kj kj" aria-hidden="true">開幕</span>}
         <div className="hero-frame brackets" aria-hidden="true">
           <span className="tc hud-text">{scene.num} · {scene.chrome}</span>
         </div>
@@ -102,6 +110,8 @@ export default function Home({ scene, profile }) {
         </a>
       </section>
 
+      {rest && (
+      <>
       <div ref={tick} className="ticker" aria-hidden="true">
         <div className="band band-b"><div>{[...tickItems, ...tickItems].map((t, i) => <span key={i}>{t} ◆</span>)}</div></div>
         <div className="band band-a"><div>{[...tickItems, ...tickItems].map((t, i) => <span key={i}>{t} ◆</span>)}</div></div>
@@ -119,6 +129,8 @@ export default function Home({ scene, profile }) {
           {SCENES.slice(1).map((s, i) => <StagePanel key={s.id} s={s} i={i} />)}
         </div>
       </section>
+      </>
+      )}
     </>
   );
 }

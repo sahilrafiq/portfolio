@@ -588,7 +588,7 @@
 /* Calm mode: reduced motion keeps the look, drops the movement. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
-  .reveal { transform: none; }
+  .reveal { opacity: 1; transform: none; }
   .hero [data-in], .hero-lines { transform: none !important; opacity: 1 !important; }
   .hero-title em { animation: none !important; }
   .hero-slash { transform: rotate(-14deg) scaleX(1); }

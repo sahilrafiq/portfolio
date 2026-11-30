@@ -248,7 +248,7 @@ export default function Portfolio() {
         document.documentElement.classList.add('is-secret');
         setTimeout(() => document.documentElement.classList.remove('is-secret'), 1200);
         sfx('secret');
-        toast({ title: 'Secret found', text: 'Old habits from the arcade.', icon: 'secret' });
+        toast({ title: 'Secret found', text: 'Konami code entered.', icon: 'secret' });
         return;
       }
       if (!keys || menu) return;

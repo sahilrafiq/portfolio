@@ -63,16 +63,16 @@ export function usePointerParallax(ref) {
   }, [ref]);
 }
 
-/** Pause CSS animations inside the element while it is offscreen (sets data-paused). */
-export function usePauseOffscreen(ref) {
+/** Pause CSS animations inside the element while it is offscreen (sets data-paused). `ready` re-binds late-mounted refs. */
+export function usePauseOffscreen(ref, ready = true) {
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    if (!ready || !el || typeof IntersectionObserver === 'undefined') return undefined;
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) el.removeAttribute('data-paused');
       else el.setAttribute('data-paused', '');
     });
     io.observe(el);
     return () => io.disconnect();
-  }, [ref]);
+  }, [ref, ready]);
 }

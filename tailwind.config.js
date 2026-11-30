@@ -35,8 +35,9 @@ module.exports = {
         gold: '#FFC24B',
       },
       fontFamily: {
-        display: ['Anton', '"Anton Fallback"', 'Impact', 'sans-serif'],
-        body: ['Barlow', '"Barlow Fallback"', 'system-ui', '-apple-system', '"Segoe UI"', 'Arial', 'sans-serif'],
+        // "UI Symbols" (self-hosted) then named system symbol fonts: glyphs like ☰ ◆ ↗ never trigger a slow system-wide fallback search
+        display: ['Anton', '"Anton Fallback"', '"UI Symbols"', '"Segoe UI Symbol"', '"Apple Symbols"', 'Impact', 'sans-serif'],
+        body: ['Barlow', '"Barlow Fallback"', '"UI Symbols"', '"Segoe UI Symbol"', '"Apple Symbols"', 'system-ui', '-apple-system', '"Segoe UI"', 'Arial', 'sans-serif'],
         kanji: ['"Shippori Mincho"', '"Hiragino Mincho ProN"', '"Yu Mincho"', '"Noto Serif JP"', 'serif'],
       },
       letterSpacing: {
